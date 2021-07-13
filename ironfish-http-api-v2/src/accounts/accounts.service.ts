@@ -3,8 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
-import { Account } from '.prisma/client'
-import { Prisma } from '.prisma/client'
+import { Account, Prisma } from '.prisma/client'
 
 @Injectable()
 export class AccountsService {
