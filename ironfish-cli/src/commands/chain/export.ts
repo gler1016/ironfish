@@ -8,18 +8,7 @@ import { AsyncUtils, GENESIS_BLOCK_SEQUENCE } from 'ironfish'
 import { parseNumber } from '../../args'
 import { IronfishCommand } from '../../command'
 import { LocalFlags } from '../../flags'
-
-export interface ProgressBar {
-  progress: VoidFunction
-  getTotal(): number
-  setTotal(totalValue: number): void
-  start(totalValue?: number, startValue?: number, payload?: Record<string, unknown>): void
-  stop: VoidFunction
-  update(currentValue?: number, payload?: Record<string, unknown>): void
-  update(payload?: Record<string, unknown>): void
-  increment(delta?: number, payload?: Record<string, unknown>): void
-  increment(payload?: Record<string, unknown>): void
-}
+import { ProgressBar } from '../../types'
 
 export default class Export extends IronfishCommand {
   static description = 'Export part of the chain database to JSON'
