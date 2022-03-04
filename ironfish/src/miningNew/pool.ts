@@ -109,8 +109,8 @@ export class MiningPool {
     this.rpc.close()
     this.stratum.stop()
     this.hashRate.stop()
+
     await this.shares.stop()
-    this.stopCalculateTargetInterval()
 
     if (this.stopResolve) {
       this.stopResolve()
@@ -118,6 +118,10 @@ export class MiningPool {
 
     if (this.connectTimeout) {
       clearTimeout(this.connectTimeout)
+    }
+
+    if (this.recalculateTargetInterval) {
+      clearInterval(this.recalculateTargetInterval)
     }
   }
 
@@ -263,16 +267,13 @@ export class MiningPool {
   }
 
   private restartCalculateTargetInterval() {
-    this.stopCalculateTargetInterval()
-    this.recalculateTargetInterval = setInterval(() => {
-      this.recalculateTarget()
-    }, RECALCULATE_TARGET_TIMEOUT)
-  }
-
-  private stopCalculateTargetInterval() {
     if (this.recalculateTargetInterval) {
       clearInterval(this.recalculateTargetInterval)
     }
+
+    this.recalculateTargetInterval = setInterval(() => {
+      this.recalculateTarget()
+    }, RECALCULATE_TARGET_TIMEOUT)
   }
 
   estimateHashRate(): number {
