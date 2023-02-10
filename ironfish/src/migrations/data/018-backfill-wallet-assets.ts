@@ -20,6 +20,10 @@ export class Migration018 extends Migration {
     tx: IDatabaseTransaction | undefined,
     logger: Logger,
   ): Promise<void> {
+    // Ensure there are no corrupted records for users who might have failed
+    // running this migration
+    await node.wallet.walletDb.assets.clear()
+
     const accounts = []
     for await (const accountValue of node.wallet.walletDb.loadAccounts(tx)) {
       accounts.push(
