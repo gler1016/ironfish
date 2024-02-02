@@ -26,6 +26,7 @@ export interface AccountValue {
     keyPackage: string
     proofGenerationKey: string
   }
+  proofAuthorizingKey: string | null
 }
 
 export type AccountImport = Omit<AccountValue, 'id'>
@@ -37,6 +38,7 @@ export class AccountValueEncoding implements IDatabaseEncoding<AccountValue> {
     flags |= Number(!!value.spendingKey) << 0
     flags |= Number(!!value.createdAt) << 1
     flags |= Number(!!value.multiSigKeys) << 2
+    flags |= Number(!!value.proofAuthorizingKey) << 3
     bw.writeU8(flags)
     bw.writeU16(value.version)
     bw.writeVarString(value.id, 'utf8')
@@ -44,6 +46,7 @@ export class AccountValueEncoding implements IDatabaseEncoding<AccountValue> {
     if (value.spendingKey) {
       bw.writeBytes(Buffer.from(value.spendingKey, 'hex'))
     }
+
     bw.writeBytes(Buffer.from(value.viewKey, 'hex'))
     bw.writeBytes(Buffer.from(value.incomingViewKey, 'hex'))
     bw.writeBytes(Buffer.from(value.outgoingViewKey, 'hex'))
@@ -60,6 +63,10 @@ export class AccountValueEncoding implements IDatabaseEncoding<AccountValue> {
       bw.writeVarBytes(Buffer.from(value.multiSigKeys.proofGenerationKey, 'hex'))
     }
 
+    if (value.proofAuthorizingKey) {
+      bw.writeBytes(Buffer.from(value.proofAuthorizingKey, 'hex'))
+    }
+
     return bw.render()
   }
 
@@ -70,6 +77,7 @@ export class AccountValueEncoding implements IDatabaseEncoding<AccountValue> {
     const hasSpendingKey = flags & (1 << 0)
     const hasCreatedAt = flags & (1 << 1)
     const hasMultiSigKeys = flags & (1 << 2)
+    const hasProofAuthorizingKey = flags & (1 << 3)
     const id = reader.readVarString('utf8')
     const name = reader.readVarString('utf8')
     const spendingKey = hasSpendingKey ? reader.readBytes(KEY_LENGTH).toString('hex') : null
@@ -93,6 +101,10 @@ export class AccountValueEncoding implements IDatabaseEncoding<AccountValue> {
       }
     }
 
+    const proofAuthorizingKey = hasProofAuthorizingKey
+      ? reader.readBytes(KEY_LENGTH).toString('hex')
+      : null
+
     return {
       version,
       id,
@@ -104,6 +116,7 @@ export class AccountValueEncoding implements IDatabaseEncoding<AccountValue> {
       publicAddress,
       createdAt,
       multiSigKeys,
+      proofAuthorizingKey,
     }
   }
 
@@ -128,6 +141,9 @@ export class AccountValueEncoding implements IDatabaseEncoding<AccountValue> {
       size += bufio.sizeVarString(value.multiSigKeys.identifier, 'hex')
       size += bufio.sizeVarString(value.multiSigKeys.keyPackage, 'hex')
       size += bufio.sizeVarString(value.multiSigKeys.proofGenerationKey, 'hex')
+    }
+    if (value.proofAuthorizingKey) {
+      size += KEY_LENGTH
     }
 
     return size
