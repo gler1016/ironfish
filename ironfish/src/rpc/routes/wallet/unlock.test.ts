@@ -70,7 +70,6 @@ describe('Route wallet/unlock', () => {
     const decryptedAccounts = await routeTest.client.wallet.getAccounts()
     expect(decryptedAccounts.content.accounts.sort()).toEqual([accountA.name, accountB.name])
 
-    // Temporary until the lock RPC is added
-    await routeTest.node.wallet.lock()
+    await routeTest.client.wallet.lock()
   })
 })
